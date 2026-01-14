@@ -124,14 +124,16 @@ public class WebcamGridController : MonoBehaviour
         }
     }
 
+
+
     void VoteAndDrawOverlay()
     {
         ReadDownscaledWebcam();
 
-        float f = SampleZoneOptimized(forwardZoneTransform, readableTexture);
-        float b = SampleZoneOptimized(backZoneTransform, readableTexture);
-        float l = SampleZoneOptimized(leftZoneTransform, readableTexture);
-        float r = SampleZoneOptimized(rightZoneTransform, readableTexture);
+        float f = IsActionValid(QueuedAction.Forward) ? SampleZoneOptimized(forwardZoneTransform, readableTexture) : 0f;
+        float b = IsActionValid(QueuedAction.Back) ? SampleZoneOptimized(backZoneTransform, readableTexture) : 0f;
+        float l = IsActionValid(QueuedAction.TurnLeft) ? SampleZoneOptimized(leftZoneTransform, readableTexture) : 0f;
+        float r = IsActionValid(QueuedAction.TurnRight) ? SampleZoneOptimized(rightZoneTransform, readableTexture) : 0f;
 
         float max = Mathf.Max(f, b, l, r);
 
@@ -143,19 +145,21 @@ public class WebcamGridController : MonoBehaviour
         else if (max == r) queuedDirection = "RIGHT";
 
         if (queuedDirectionText)
-            queuedDirectionText.text = "Queued: " + queuedDirection;
+            queuedDirectionText.text =  queuedDirection;
 
-        DrawThresholdOverlay(readableTexture);
+        // Only draw overlay every other frame to reduce overhead
+        if (Time.frameCount % 2 == 0)
+            DrawThresholdOverlay(readableTexture);
     }
 
     void VoteDirection()
     {
         ReadDownscaledWebcam();
 
-        float f = SampleZoneOptimized(forwardZoneTransform, readableTexture);
-        float b = SampleZoneOptimized(backZoneTransform, readableTexture);
-        float l = SampleZoneOptimized(leftZoneTransform, readableTexture);
-        float r = SampleZoneOptimized(rightZoneTransform, readableTexture);
+        float f = IsActionValid(QueuedAction.Forward) ? SampleZoneOptimized(forwardZoneTransform, readableTexture) : 0f;
+        float b = IsActionValid(QueuedAction.Back) ? SampleZoneOptimized(backZoneTransform, readableTexture) : 0f;
+        float l = IsActionValid(QueuedAction.TurnLeft) ? SampleZoneOptimized(leftZoneTransform, readableTexture) : 0f;
+        float r = IsActionValid(QueuedAction.TurnRight) ? SampleZoneOptimized(rightZoneTransform, readableTexture) : 0f;
 
         float max = Mathf.Max(f, b, l, r);
 
